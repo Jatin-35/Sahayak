@@ -66,6 +66,7 @@
   </div>
   <p style="margin-top:28px"><b>Languages:</b> Hindi, Hinglish and Devanagari or Roman spellings. <b>Where:</b> CSC and panchayat counters.</p>
   <p class="small">What already exists: government helplines and central voice bots such as Samadhan Didi take complaints and route them. The gap is the step before filing: making the complaint complete and confirmed, with a trained operator in the loop.</p>
+  <p class="small"><b>How many could use it:</b> India has about 5.67 lakh functional Common Service Centres, 4.41 lakh of them at gram-panchayat level (PIB / MeitY, Oct 2025). The central CPGRAMS portal alone handled about 27 lakh grievances in 2024 (PIB). We have not measured how many complaints are vague; the pilot measures it.</p>
 </section>
 
 <section class="slide"><div class="bar"></div>
@@ -130,10 +131,12 @@
   <h2>What it depends on</h2>
   <div class="cols">
     <div class="col card"><h3>The prototype (today)</h3>
-      <ul><li>Chrome, a microphone, internet.</li><li><b>Offline mode:</b> Chrome's speech recognition and the computer's Hindi voice. No keys, no server. <code>docker compose up</code>.</li><li><b>Voice-agent mode:</b> a BotrixAI agent plus our small API (FastAPI, SQLite).</li></ul></div>
+      <ul style="font-size:21px"><li style="font-size:21px;margin-bottom:6px">Chrome, a microphone, internet.</li><li style="font-size:21px;margin-bottom:6px"><b>Offline mode:</b> Chrome's speech recognition and the computer's Hindi voice. No keys, no server. <code>docker compose up</code>.</li><li style="font-size:21px;margin-bottom:6px"><b>Voice-agent mode:</b> a BotrixAI agent plus our small API (FastAPI, SQLite).</li></ul></div>
     <div class="col card"><h3>To launch for real</h3>
       <ul><li>The demo phone line scaled up, so callers need no smartphone.</li><li>A speech service tuned for Indian dialects.</li><li>A department or CPGRAMS filing step that the operator approves.</li><li>Real operator feedback on wording and flow.</li></ul></div>
   </div>
+  <div class="card" style="margin-top:12px; padding:12px 22px"><h3 style="font-size:23px">If a service gets costly or stops working</h3>
+    <p style="font-size:19px; line-height:1.35">Offline mode uses no paid service and keeps working; if browser speech recognition stops, typing and tapping still file the complaint. The voice agent is charged per minute and needs a model that calls tools reliably; if it fails or costs too much, offline mode is the fallback. The department table and reference numbers live in our own API, not in any AI model.</p></div>
 </section>
 
 <section class="slide"><div class="bar"></div>
@@ -145,6 +148,7 @@
     <li><b>Integration:</b> an operator-approved hand-off to the department's filing system.</li>
   </ol>
   <p><b>Target to test:</b> halve the share of complaints returned for missing details.</p>
+  <p><b>How we grow:</b> after the pilot, extend district by district through the CSC network, then add dialects and the phone line.</p>
 </section>
 
 <section class="slide"><div class="bar"></div>
