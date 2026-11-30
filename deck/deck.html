@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sahayak: pitch deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Noto Sans Devanagari", system-ui, sans-serif; color: #1f2933; }
+  .slide { width: 1280px; height: 720px; padding: 56px 72px; page-break-after: always; position: relative; overflow: hidden; background: #fff; }
+  .slide:last-child { page-break-after: auto; }
+  .bar { position: absolute; left: 0; top: 0; width: 14px; height: 100%; background: #d9480f; }
+  h1 { font-size: 54px; line-height: 1.12; margin: 0 0 18px; color: #d9480f; }
+  h2 { font-size: 40px; margin: 0 0 24px; color: #d9480f; }
+  p, li { font-size: 25px; line-height: 1.42; }
+  ul { margin: 0; padding-left: 28px; }
+  li { margin-bottom: 10px; }
+  .sub { font-size: 28px; color: #5f6b76; }
+  .tag { display: inline-block; background: #fff1e6; border: 1px solid #f0c9a8; border-radius: 999px; padding: 4px 16px; font-size: 20px; color: #b83b0a; margin-right: 8px; }
+  .cols { display: flex; gap: 36px; }
+  .col { flex: 1; }
+  .card { border: 2px solid #f0c9a8; border-radius: 16px; padding: 18px 22px; background: #fff7f0; }
+  .card h3 { margin: 0 0 6px; font-size: 26px; color: #b83b0a; }
+  .card p { margin: 0; font-size: 22px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 58px; margin-bottom: 14px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 40px; height: 40px; border-radius: 50%; background: #d9480f; color: #fff; text-align: center; line-height: 40px; font-weight: 700; font-size: 22px; }
+  .quote { font-size: 30px; border-left: 8px solid #d9480f; padding: 8px 0 8px 24px; margin: 18px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 22px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f0c9a8; vertical-align: top; }
+  th { color: #5f6b76; font-weight: 600; }
+  img.shot { height: 400px; border: 2px solid #f0c9a8; border-radius: 14px; }
+  .steps li { font-size: 22px; line-height: 1.35; margin-bottom: 10px; min-height: 44px; }
+  .foot { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 16px; color: #8a949e; display: flex; justify-content: space-between; }
+  .small { font-size: 20px; color: #5f6b76; }
+</style>
+</head>
+<body>
+
+<section class="slide"><div class="bar"></div>
+  <p class="small" style="margin-top:40px">Build for Bharat · Round 2 · Public infrastructure and civic services</p>
+  <h1>Sahayak (सहायक)<br>Complete and confirm a complaint before it is filed</h1>
+  <p class="sub">A voice desk for CSC operators, panchayat workers and the citizens they file for.</p>
+  <p style="margin-top:40px"><span class="tag">Voice first</span><span class="tag">Hindi · Hinglish · dialects</span><span class="tag">Prototype: no keys needed</span></p>
+  <div class="foot"><span>Jatin Jasrotia and team</span><span>Prototype. Not connected to CPGRAMS or any government system.</span></div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>The problem</h2>
+  <div class="quote">“Paani nahi aa raha.”</div>
+  <ul>
+    <li>It does not say which ward, since when, or how many houses.</li>
+    <li>The operator guesses the missing details and rewrites it in formal language.</li>
+    <li>A vague complaint is often transferred between departments or closed without a fix.</li>
+    <li>The citizen comes back to ask what happened. Each missing detail costs another visit.</li>
+  </ul>
+  <p class="small" style="margin-top:22px">This is our description of the problem from the Round 1 idea. We have not yet measured it with operators; the pilot below does that first.</p>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>Who it is for</h2>
+  <div class="cols">
+    <div class="col card"><h3>The operator</h3><p>Village Level Entrepreneurs at CSCs, panchayat sahayaks and NGO workers. They file grievances for many people, from a busy and noisy counter.</p></div>
+    <div class="col card"><h3>The citizen</h3><p>Cannot read a form well or type on a phone. Often speaks a dialect (Bhojpuri, Maithili, Marwari) or accented Hindi. Needs to hear the complaint back and say yes.</p></div>
+  </div>
+  <p style="margin-top:28px"><b>Languages:</b> Hindi, Hinglish and Devanagari or Roman spellings. <b>Where:</b> CSC and panchayat counters.</p>
+  <p class="small">What already exists: government helplines and central voice bots such as Samadhan Didi take complaints and route them. The gap is the step before filing: making the complaint complete and confirmed, with a trained operator in the loop.</p>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>How it works: one flow, end to end</h2>
+  <div class="cols">
+    <div class="col">
+      <ol class="steps">
+        <li>The operator or citizen <b>speaks</b> the problem in their own words.</li>
+        <li>Sahayak asks <b>only what is missing</b>: area or ward, since when, one house or the whole street.</li>
+        <li>It reads back a <b>short summary</b> and the department.</li>
+        <li>The citizen says <b>haan</b> or <b>nahi</b> (or presses 1 or 2). A no opens a fix; nothing is filed without a clear yes.</li>
+        <li>Pincode and phone go on a <b>keypad</b>, never by voice.</li>
+        <li>A <b>6-digit reference number</b> is spoken and shown. Status is checked with it later.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <div class="card"><h3>Why voice comes first</h3><p>The citizen already knows the problem and can say it. Speaking removes the form. Digits are the one exception: voice mishears numbers in a noisy room, so they go on a large keypad.</p></div>
+      <div class="card" style="margin-top:16px"><h3>No AI makes decisions</h3><p>Keyword tables choose the category, a fixed table gives the department. It cannot invent a department or an answer.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>The demo: a wrong guess caught at confirmation</h2>
+  <div style="display:flex; gap:22px; align-items:flex-start">
+    <div><img class="shot" src="img/summary-wrong.png" alt="Summary with the wrong department"><p class="small">1. “Sadak par paani bhara hai” lands in Water Supply.</p></div>
+    <div><img class="shot" src="img/summary-fixed.png" alt="Summary after correction"><p class="small">2. The caller says no and corrects it. Road, Public Works.</p></div>
+    <div><img class="shot" src="img/done.png" alt="Reference number" style="height:300px"><p class="small">3. Yes, keypad digits, reference number.</p></div>
+  </div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>When things go wrong</h2>
+  <table>
+    <tr><th style="width:30%">Situation</th><th>What Sahayak does</th></tr>
+    <tr><td>Noise or silence</td><td>Asks once to repeat; after a second miss, switches to typing and tapping.</td></tr>
+    <tr><td>Accent or dialect misheard</td><td>Always shows the heard text, reads the summary back, files nothing without a yes.</td></tr>
+    <tr><td>Hindi and English mixed</td><td>Accepts Hinglish as is. Understands Devanagari and Roman spellings.</td></tr>
+    <tr><td>A doubtful answer</td><td>Never counts as yes. A “nahi” anywhere opens the fix panel.</td></tr>
+    <tr><td>Missing details</td><td>Marked “not given” in the summary instead of guessed.</td></tr>
+    <tr><td>Caller stops half way</td><td>Saved as an unfinished complaint, with no reference number.</td></tr>
+  </table>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>What it depends on</h2>
+  <div class="cols">
+    <div class="col card"><h3>The prototype (today)</h3>
+      <ul><li>Chrome, a microphone, internet.</li><li>Chrome's built-in speech recognition and the computer's Hindi voice.</li><li>No API keys, no database, no server logic. Runs with <code>docker compose up</code>.</li><li>Saved data stays in the browser.</li></ul></div>
+    <div class="col card"><h3>To launch for real</h3>
+      <ul><li>A phone line, so callers need no smartphone.</li><li>A speech service tuned for Indian dialects.</li><li>A department or CPGRAMS filing step that the operator approves.</li><li>Real operator feedback on wording and flow.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>Launch plan and how we will know it works</h2>
+  <ol class="steps">
+    <li><b>Baseline (2 weeks):</b> with CSC operators in one district, record minutes per complaint, share returned for missing details, and repeat visits. Real numbers first, no estimates.</li>
+    <li><b>Pilot (2 weeks, same district):</b> operators use Sahayak. Also measure how often the citizen corrects the summary at confirmation.</li>
+    <li><b>Phone line and dialects:</b> add dial-in access and test Bhojpuri, Maithili and Marwari with real speakers.</li>
+    <li><b>Integration:</b> an operator-approved hand-off to the department's filing system.</li>
+  </ol>
+  <p><b>Target to test:</b> halve the share of complaints returned for missing details.</p>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>Risks and honest limits</h2>
+  <ul>
+    <li>Not yet tested with real operators or real dialects. The pilot is designed to find out.</li>
+    <li>Keyword rules cover four complaint types. Unusual wording falls back to asking the caller to choose.</li>
+    <li>Speech recognition quality depends on Chrome, the microphone and the room.</li>
+    <li>The confirmation step could slow a busy counter. We will measure whether it saves more time than it costs.</li>
+    <li>The prototype files nothing anywhere. A real launch needs the operator-approved hand-off.</li>
+  </ul>
+  <p style="margin-top:30px"><b>Sahayak makes the complaint right the first time, and the citizen confirms it in their own language.</b></p>
+</section>
+
+</body>
+</html>

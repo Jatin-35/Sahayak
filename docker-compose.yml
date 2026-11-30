@@ -1,0 +1,10 @@
+# Sahayak is a static web page. No API keys, no database, no build step.
+# Run:  docker compose up      then open  http://localhost:8080  in Chrome.
+services:
+  sahayak:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    restart: unless-stopped

@@ -1,0 +1,26 @@
+# Runs next to the voice platform; reachable only on its Docker network as
+# http://sahayak-api:8080 (no published port).
+#
+#   cd sahayak/api && docker compose up -d --build
+services:
+  sahayak-api:
+    build: .
+    container_name: sahayak-api
+    restart: unless-stopped
+    environment:
+      SAHAYAK_API_KEY: ${SAHAYAK_API_KEY:?set SAHAYAK_API_KEY in api/.env}
+      SAHAYAK_DB: /data/sahayak.db
+    volumes:
+      - sahayak-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    networks: [dograh]
+volumes:
+  sahayak-data:
+networks:
+  dograh:
+    external: true
+    name: ${DOGRAH_NETWORK:-dograh_app-network}

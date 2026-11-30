@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahayak · सहायक</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d9480f'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='sans-serif'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --orange: #d9480f; --orange-d: #b83b0a; --orange-l: #fff1e6; --ink: #1f2933; --muted: #5f6b76;
+    --line: #f0c9a8; --bg: #ffffff; --ok: #1b7a3d; --bad: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 19px/1.5 system-ui, "Segoe UI", "Noto Sans Devanagari", sans-serif; color: var(--ink); background: var(--bg); }
+  .banner { background: var(--ink); color: #fff; padding: 8px 14px; font-size: 16px; text-align: center; }
+  header { padding: 14px 16px 0; max-width: 760px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 28px; color: var(--orange); }
+  h1 small { display: block; font-size: 17px; font-weight: 400; color: var(--muted); }
+  nav { display: flex; gap: 8px; max-width: 760px; margin: 12px auto 0; padding: 0 16px; }
+  nav button { flex: 1; padding: 12px 6px; font-size: 18px; border: 2px solid var(--line); background: #fff; border-radius: 10px; cursor: pointer; color: var(--ink); }
+  nav button[aria-selected="true"] { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 600; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 16px 60px; }
+  .view[hidden], [hidden] { display: none !important; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button.big { font-size: 22px; padding: 18px 22px; border-radius: 14px; border: 0; background: var(--orange); color: #fff; font-weight: 600; cursor: pointer; }
+  button.big:hover { background: var(--orange-d); }
+  button.big.alt { background: #fff; color: var(--orange); border: 2px solid var(--orange); }
+  button.btn { font-size: 19px; padding: 12px 18px; border-radius: 10px; border: 2px solid var(--orange); background: #fff; color: var(--orange-d); cursor: pointer; font-weight: 600; }
+  button.btn.fill { background: var(--orange); color: #fff; }
+  button.btn.yes { background: var(--ok); border-color: var(--ok); color: #fff; }
+  button.btn.no { background: var(--bad); border-color: var(--bad); color: #fff; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #1c7ed6; outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 16px; }
+  .chat { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .bubble { max-width: 92%; padding: 10px 14px; border-radius: 14px; }
+  .bubble small { display: block; color: var(--muted); font-size: 15px; margin-top: 2px; }
+  .bubble.agent { background: var(--orange-l); border: 1px solid var(--line); align-self: flex-start; }
+  .bubble.user { background: #eef3f8; border: 1px solid #cfdbe8; align-self: flex-end; }
+  .live { min-height: 30px; color: var(--muted); font-style: italic; }
+  .listening { color: var(--ok); font-weight: 600; }
+  .listening::before { content: "● "; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .inputrow { display: flex; gap: 8px; margin: 8px 0; }
+  .inputrow input { flex: 1; font-size: 19px; padding: 12px; border: 2px solid var(--line); border-radius: 10px; }
+  .panel { border: 2px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; background: #fff; }
+  .panel h3 { margin: 0 0 8px; font-size: 20px; }
+  .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .summary dl { margin: 0; display: grid; grid-template-columns: 9em 1fr; gap: 6px 12px; }
+  .summary dt { color: var(--muted); }
+  .summary dd { margin: 0; font-weight: 600; }
+  .summary .dept { color: var(--orange-d); }
+  .edit label { display: block; margin: 8px 0 2px; color: var(--muted); font-size: 16px; }
+  .edit input, .edit select { width: 100%; font-size: 19px; padding: 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+  .dots { font-size: 34px; letter-spacing: 8px; text-align: center; min-height: 48px; margin: 4px 0 10px; font-variant-numeric: tabular-nums; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin: 0 auto; }
+  .keypad button { font-size: 28px; padding: 16px 0; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+  .keypad button:active { background: var(--orange-l); }
+  .refid { font-size: 52px; font-weight: 800; letter-spacing: 6px; color: var(--orange-d); text-align: center; margin: 6px 0; }
+  .ok { color: var(--ok); font-weight: 700; }
+  .bad { color: var(--bad); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--orange-l); border: 1px solid var(--line); font-size: 15px; }
+  .tag.unfinished { background: #f1f3f5; border-color: #ced4da; }
+  .tag.demo { background: #e7f5ff; border-color: #a5d8ff; }
+  label.toggle { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+  label.toggle input { width: 22px; height: 22px; }
+  .warn { background: #fff4e5; border: 1px solid #ffd8a8; padding: 10px 14px; border-radius: 10px; margin: 10px 0; font-size: 17px; }
+</style>
+</head>
+<body>
+<div class="banner">Prototype · Not connected to CPGRAMS or any government system · Demo data only</div>
+
+<header>
+  <h1>सहायक · Sahayak <small>शिकायत दर्ज करने से पहले, उसे पूरा और पक्का करें · Complete and confirm a complaint before it is filed</small></h1>
+</header>
+
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-file" aria-selected="true">शिकायत दर्ज करें<br><span class="hint" style="color:inherit">File</span></button>
+  <button role="tab" id="tab-status" aria-selected="false">स्थिति देखें<br><span class="hint" style="color:inherit">Status</span></button>
+  <button role="tab" id="tab-ops" aria-selected="false">ऑपरेटर सूची<br><span class="hint" style="color:inherit">Operator</span></button>
+</nav>
+
+<main>
+  <div id="support-warn" class="warn" hidden></div>
+
+  <!-- FILE / STATUS conversation (shared) -->
+  <section id="view-talk" class="view">
+    <div id="home">
+      <p>शिकायत अपने शब्दों में बोलिए। सहायक पूछेगा, दोहराएगा, और आपकी हाँ के बाद ही दर्ज करेगा।<br>
+        <span class="hint">Describe the problem in your own words. Sahayak asks what is missing, reads it back, and files only after a clear yes.</span></p>
+      <div class="row">
+        <button class="big" id="btn-start">🎤 शिकायत बताइए<br><small>Speak your complaint</small></button>
+        <button class="big alt" id="btn-start-typed">⌨ लिखकर बताएं<br><small>Type instead</small></button>
+      </div>
+      <p class="hint" style="margin-top:18px">डेमो के लिए · For the demo:</p>
+      <div class="row">
+        <button class="btn" id="btn-demo-wrong">डेमो: गलत विभाग सुधारें<br><span class="hint">Demo: wrong department, corrected</span></button>
+        <button class="btn" id="btn-demo-quick">डेमो: पूरी शिकायत<br><span class="hint">Demo: complete complaint</span></button>
+      </div>
+      <p style="margin-top:18px"><label class="toggle"><input type="checkbox" id="speak-toggle" checked> बोलकर जवाब सुनें · Speak replies aloud</label></p>
+      <!-- BotrixAI voice agent (shown only when agent-embed.js holds the embed snippet) -->
+      <div id="agent-box" hidden style="margin-top:22px;padding-top:18px;border-top:2px solid #f0c9a8">
+        <p><b>सहायक वॉइस एजेंट (BotrixAI)</b><br><span class="hint">Talk to the live voice agent. It files complaints and checks status through our backend.</span></p>
+        <button class="btn" id="agent-talk" type="button">🎙 सहायक से बात करें · Talk to Sahayak</button>
+        <p class="hint" id="agent-status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div id="talk" hidden>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="live" id="live" aria-live="off"></div>
+
+      <div class="inputrow" id="inputrow">
+        <input id="typed" type="text" placeholder="यहाँ लिखें · Type here" autocomplete="off" aria-label="Type your answer">
+        <button class="btn fill" id="btn-send">भेजें<br><span style="font-size:14px">Send</span></button>
+        <button class="btn" id="btn-skip">छोड़ें<br><span style="font-size:14px">Skip</span></button>
+        <button class="btn" id="btn-mic">🎤<br><span style="font-size:14px">Mic</span></button>
+      </div>
+
+      <div class="panel" id="panel-cats" hidden>
+        <h3>किस चीज़ की शिकायत है? · What is it about?</h3>
+        <div class="cats">
+          <button class="btn" data-cat="paani">पानी · Water</button>
+          <button class="btn" data-cat="sadak">सड़क · Road</button>
+          <button class="btn" data-cat="bijli">बिजली · Electricity</button>
+          <button class="btn" data-cat="kachra">कचरा · Garbage</button>
+        </div>
+      </div>
+
+      <div class="panel summary" id="panel-summary" hidden>
+        <h3>आपकी शिकायत · Your complaint</h3>
+        <dl id="summary-dl"></dl>
+        <div class="row" style="margin-top:14px" id="yesno">
+          <button class="btn yes" id="btn-yes" style="font-size:24px;padding:14px 26px">1 · हाँ<br><span style="font-size:14px">Yes, correct</span></button>
+          <button class="btn no" id="btn-no" style="font-size:24px;padding:14px 26px">2 · नहीं<br><span style="font-size:14px">No, fix it</span></button>
+        </div>
+      </div>
+
+      <div class="panel edit" id="panel-edit" hidden>
+        <h3>सुधार करें · Fix details</h3>
+        <p class="hint">बोलकर बताइए, जैसे “ये सड़क की शिकायत है”, या नीचे बदलिए। · Say it, or change it below.</p>
+        <label for="e-cat">श्रेणी · Category</label>
+        <select id="e-cat"><option value="">—</option><option value="water">पानी · Water</option><option value="road">सड़क · Road</option><option value="electricity">बिजली · Electricity</option><option value="garbage">कचरा · Garbage</option></select>
+        <label for="e-ward">इलाका / वार्ड · Area or ward</label><input id="e-ward" type="text">
+        <label for="e-since">कब से · Since when</label><input id="e-since" type="text">
+        <label for="e-scope">कितने लोग · How many affected</label>
+        <select id="e-scope"><option value="">—</option><option>सिर्फ एक घर</option><option>पूरी गली/मोहल्ला</option></select>
+        <div class="row" style="margin-top:12px"><button class="btn fill" id="btn-edit-save">सुधार सहेजें · Save fix</button></div>
+      </div>
+
+      <div class="panel" id="panel-keypad" hidden>
+        <h3 id="keypad-title"></h3>
+        <div class="dots" id="dots" aria-live="polite"></div>
+        <div class="keypad" id="keypad"></div>
+        <p class="hint" style="text-align:center;margin:8px 0 0">नंबर सिर्फ कीपैड से · Numbers are entered on the keypad only, never by voice.</p>
+      </div>
+
+      <div class="panel" id="panel-done" hidden>
+        <h3 id="done-title"></h3>
+        <div class="refid" id="done-id"></div>
+        <div id="done-body"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="btn-copy">कॉपी · Copy</button>
+          <button class="btn" id="btn-repeat-id">फिर से सुनें · Hear again</button>
+          <button class="btn fill" id="btn-again">नई शिकायत · New complaint</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="btn-stop">बंद करें · Stop</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-status" class="view" hidden>
+    <p>अपनी शिकायत का 6 अंकों का नंबर कीपैड से डालें।<br><span class="hint">Enter your 6-digit reference number on the keypad.</span></p>
+    <div class="panel">
+      <div class="dots" id="s-dots"></div>
+      <div class="keypad" id="s-keypad"></div>
+    </div>
+    <div class="panel" id="s-result" hidden></div>
+    <p class="hint">डेमो नंबर · Demo numbers: 100231, 100232, 100233</p>
+  </section>
+
+  <section id="view-ops" class="view" hidden>
+    <p>सभी दर्ज शिकायतें, नई ऊपर। · All saved complaints, newest first.</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn" id="btn-clear">डेमो डेटा रीसेट · Reset demo data</button></div>
+    <div style="overflow-x:auto"><table id="ops-table"></table></div>
+  </section>
+</main>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
+<script src="agent-embed.js"></script>
+</body>
+</html>
