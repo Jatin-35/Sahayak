@@ -94,5 +94,5 @@ cd api && pip install -r requirements.txt -r requirements-dev.txt && python -m p
 - Keyword rules cover four complaint types and common Hindi / Hinglish phrasing. Unusual wording falls back to asking the caller to choose.
 - Browser speech recognition quality depends on Chrome, the microphone and the room.
 - It does not file anything anywhere. A real launch would connect to the department's portal through an operator-approved step.
-- The voice agent runs on our BotrixAI platform through a web widget and needs our hosted server. The offline mode needs nothing. A demo phone line (+91 94293 90754) reaches the same voice agent, so callers need no smartphone; scaling it, and testing real dialects over it, is the launch plan.
+- The voice agent runs on our BotrixAI platform through a web widget and needs our hosted server. The offline mode needs nothing. A demo phone line (+91 94293 92755) reaches the same voice agent, so callers need no smartphone; scaling it, and testing real dialects over it, is the launch plan.
 - Departments and statuses in the API are mock data. Nothing is sent to CPGRAMS or any government system.
