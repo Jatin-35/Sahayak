@@ -111,10 +111,26 @@
 </section>
 
 <section class="slide"><div class="bar"></div>
+  <h2>Voice agent plus our own backend</h2>
+  <div style="display:flex; align-items:stretch; gap:14px; margin-bottom:22px">
+    <div class="card" style="flex:1"><h3>Web page</h3><p>A “Talk to Sahayak” button, or the offline Speak mode.</p></div>
+    <div style="align-self:center; font-size:38px; color:#d9480f">→</div>
+    <div class="card" style="flex:1"><h3>BotrixAI voice agent</h3><p>Understands Hindi, Hinglish and accents. Asks what is missing, reads back, waits for a clear yes.</p></div>
+    <div style="align-self:center; font-size:38px; color:#d9480f">→</div>
+    <div class="card" style="flex:1"><h3>Sahayak API</h3><p>Files the complaint. Department from a fixed table. Reference number from the database.</p></div>
+  </div>
+  <ul>
+    <li>The agent talks. <b>The API decides.</b> The model never picks a department or a reference number.</li>
+    <li>The API rejects a pincode that is not 6 digits or a phone that is not 10, instead of trusting the model.</li>
+    <li>29 automated tests in the repo (22 for the rules, 7 for the API). Departments and statuses are mock data.</li>
+  </ul>
+</section>
+
+<section class="slide"><div class="bar"></div>
   <h2>What it depends on</h2>
   <div class="cols">
     <div class="col card"><h3>The prototype (today)</h3>
-      <ul><li>Chrome, a microphone, internet.</li><li>Chrome's built-in speech recognition and the computer's Hindi voice.</li><li>No API keys, no database, no server logic. Runs with <code>docker compose up</code>.</li><li>Saved data stays in the browser.</li></ul></div>
+      <ul><li>Chrome, a microphone, internet.</li><li><b>Offline mode:</b> Chrome's speech recognition and the computer's Hindi voice. No keys, no server. <code>docker compose up</code>.</li><li><b>Voice-agent mode:</b> a BotrixAI agent plus our small API (FastAPI, SQLite).</li></ul></div>
     <div class="col card"><h3>To launch for real</h3>
       <ul><li>A phone line, so callers need no smartphone.</li><li>A speech service tuned for Indian dialects.</li><li>A department or CPGRAMS filing step that the operator approves.</li><li>Real operator feedback on wording and flow.</li></ul></div>
   </div>

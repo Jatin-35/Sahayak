@@ -12,6 +12,22 @@ People who file grievances for villagers (Village Level Entrepreneurs at CSCs, p
 
 Central helplines and voice bots already take complaints and route them. The gap is the step **before filing**: making the complaint complete and getting the citizen's confirmation.
 
+## Two ways to use it
+
+```mermaid
+flowchart LR
+  P["Web page<br/>(web/)"] -->|"Speak: Chrome speech + rules"| L["Offline mode<br/>no keys, no server"]
+  P -->|"Talk to Sahayak"| A["Voice agent<br/>(BotrixAI, agent/)"]
+  A -->|"file / status tools"| S["Sahayak API<br/>(api/, FastAPI + SQLite)"]
+```
+
+- **Offline mode** (the **Speak** button): Chrome's speech recognition and the rules in `web/logic.js`. No keys, no server. This is what `docker compose up` gives you.
+- **Voice-agent mode** (the **Talk to Sahayak** button): a BotrixAI voice agent that understands Hindi, Hinglish and accents better than the browser. It calls our small API (`api/`) to file a complaint and to check status. The **department comes from a fixed table in the API and the reference number from its database, never from the language model.** The API also rejects a pincode that is not 6 digits or a phone that is not 10, instead of trusting the model. The agent's source is `agent/sahayak-agent.ts`.
+
+| Wrong guess caught | Corrected | Reference number |
+|---|---|---|
+| ![summary](deck/img/summary-wrong.png) | ![fixed](deck/img/summary-fixed.png) | ![done](deck/img/done.png) |
+
 ## Run it (no keys, no setup)
 
 ```
@@ -66,10 +82,17 @@ node --test tests/logic.test.js
 
 22 tests for the rules (category, since-when, scope, yes/no, correction, reference number, status). Needs only Node 18+.
 
+```
+cd api && pip install -r requirements.txt -r requirements-dev.txt && python -m pytest
+```
+
+7 tests for the API (auth, department from the table, retry returns the same reference number, bad category and bad digits rejected, status found / not found, phone masked in the operator list).
+
 ## Limits (honest list)
 
 - Not tested with real operators or on real dialects yet. The first pilot would measure how many complaints come back for missing details.
 - Keyword rules cover four complaint types and common Hindi / Hinglish phrasing. Unusual wording falls back to asking the caller to choose.
 - Browser speech recognition quality depends on Chrome, the microphone and the room.
 - It does not file anything anywhere. A real launch would connect to the department's portal through an operator-approved step.
-- The phone-line version (callers dial in) is the launch plan, not part of this prototype. It would need telephony and speech-service keys, which this repo deliberately does not require.
+- The voice agent runs on our BotrixAI platform through a web widget and needs our hosted server. The offline mode needs nothing. The phone-line version (callers dial in) is the launch plan, not part of this prototype.
+- Departments and statuses in the API are mock data. Nothing is sent to CPGRAMS or any government system.
