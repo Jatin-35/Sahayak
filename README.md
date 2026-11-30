@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - **Offline mode** (the **Speak** button): Chrome's speech recognition and the rules in `web/logic.js`. No keys, no server. This is what `docker compose up` gives you.
-- **Voice-agent mode** (the **Talk to Sahayak** button): a BotrixAI voice agent that understands Hindi, Hinglish and accents better than the browser. It calls our small API (`api/`) to file a complaint and to check status. The **department comes from a fixed table in the API and the reference number from its database, never from the language model.** The API also rejects a pincode that is not 6 digits or a phone that is not 10, instead of trusting the model. The agent's source is `agent/sahayak-agent.ts`.
+- **Voice-agent mode** (the **Talk to Sahayak** button): a BotrixAI voice agent that understands Hindi, Hinglish and accents better than the browser. It is designed to call our small API (`api/`) to file a complaint and to check status. **Honest status: this mode is experimental.** In our tests the agent understood Hindi complaints well, but the model we tried did not reliably call the filing tool (it once invented a reference number). The API itself is built and tested. Use the offline mode to file end to end today. The **department comes from a fixed table in the API and the reference number from its database, never from the language model.** The API also rejects a pincode that is not 6 digits or a phone that is not 10, instead of trusting the model. The agent's source is `agent/sahayak-agent.ts`.
 
 | Wrong guess caught | Corrected | Reference number |
 |---|---|---|
