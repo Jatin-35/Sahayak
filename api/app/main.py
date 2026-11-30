@@ -50,6 +50,10 @@ def db() -> sqlite3.Connection:
         _db.execute("""CREATE TABLE IF NOT EXISTS complaints (
             ref_id TEXT PRIMARY KEY, created REAL, category TEXT, ward TEXT, since TEXT,
             scope TEXT, text TEXT, pincode TEXT, phone TEXT)""")
+        # Reference numbers handed to the voice agent before a call starts.
+        # A reservation becomes a complaint only when the post-call webhook
+        # delivers a complete, confirmed complaint for it.
+        _db.execute("CREATE TABLE IF NOT EXISTS reserved (ref_id TEXT PRIMARY KEY, created REAL)")
         _db.commit()
     return _db
 
@@ -91,8 +95,17 @@ app = FastAPI(title="Sahayak", docs_url=None, redoc_url=None, openapi_url=None,
               redirect_slashes=False)
 
 
-def _auth(key: str | None) -> None:
-    if not API_KEY or not key or not hmac.compare_digest(key.encode(), API_KEY.encode()):
+def _auth(key: str | None, authorization: str | None = None) -> None:
+    """X-API-Key, or an Authorization header (raw key or 'Bearer <key>').
+
+    The platform's webhook and pre-call credentials may arrive either way.
+    """
+    candidates = [key]
+    if authorization:
+        a = authorization.strip()
+        candidates.append(a.split(" ", 1)[1].strip() if a.lower().startswith(("bearer ", "apikey ")) else a)
+    if not API_KEY or not any(c and hmac.compare_digest(c.encode(), API_KEY.encode())
+                              for c in candidates):
         raise HTTPException(status_code=401, detail="invalid api key")
 
 
@@ -181,3 +194,88 @@ def list_complaints(x_api_key: str | None = Header(default=None)):
         {"ref_id": r[0], "created": r[1], "category": r[2], "department": DEPARTMENTS[r[2]][0],
          "ward": r[3], "since": r[4], "scope": r[5], "text": r[6], "phone": "XXXXXX" + r[7][-4:]}
         for r in rows]}
+
+
+def _new_ref(conn: sqlite3.Connection) -> str:
+    while True:
+        ref = str(100000 + secrets.randbelow(900000))
+        if not conn.execute("SELECT 1 FROM complaints WHERE ref_id=?", (ref,)).fetchone() and \
+                not conn.execute("SELECT 1 FROM reserved WHERE ref_id=?", (ref,)).fetchone():
+            return ref
+
+
+def _clean(v) -> str:
+    """Webhook values arrive as strings; an empty extraction can be '', 'null' or 'None'."""
+    s = "" if v is None else str(v).strip()
+    return "" if s.lower() in {"null", "none", "n/a", "undefined"} else s
+
+
+@app.post("/precall")
+@app.post("/precall/", include_in_schema=False)
+def pre_call(x_api_key: str | None = Header(default=None),
+             authorization: str | None = Header(default=None)):
+    """Pre-call data fetch: reserve a reference number for this call.
+
+    The voice agent only reads this number out; it cannot invent one. It
+    becomes a real complaint only if the post-call webhook files it.
+    """
+    _auth(x_api_key, authorization)
+    with _lock:
+        conn = db()
+        ref = _new_ref(conn)
+        conn.execute("INSERT INTO reserved VALUES (?,?)", (ref, time.time()))
+        conn.commit()
+    return {"initial_context": {"ref_id": ref, "ref_spoken": spoken(ref)}}
+
+
+class WebhookIn(BaseModel):
+    call_id: str | None = None
+    ref_id: str | None = None
+    category: str | None = None
+    ward: str | None = None
+    since: str | None = None
+    scope: str | None = None
+    text: str | None = None
+    pincode: str | None = None
+    phone: str | None = None
+
+
+@app.post("/webhook/complaint")
+@app.post("/webhook/complaint/", include_in_schema=False)
+def webhook_complaint(body: WebhookIn, x_api_key: str | None = Header(default=None),
+                      authorization: str | None = Header(default=None)):
+    """Post-call webhook: file the confirmed complaint under the reserved number.
+
+    Idempotent per reference number. Anything incomplete is rejected, never
+    guessed: the agent's spoken number then simply has no complaint behind it.
+    """
+    _auth(x_api_key, authorization)
+    ref = re.sub(r"\D", "", _clean(body.ref_id))
+    cat = normalise_category(_clean(body.category))
+    pin = re.sub(r"\D", "", _clean(body.pincode))
+    phone = re.sub(r"\D", "", _clean(body.phone))
+    if len(phone) == 12 and phone.startswith("91"):
+        phone = phone[2:]
+    if cat is None:
+        return {"status": "rejected", "reason": "invalid_category"}
+    if len(pin) != 6:
+        return {"status": "rejected", "reason": "invalid_pincode"}
+    if len(phone) != 10:
+        return {"status": "rejected", "reason": "invalid_phone"}
+    text = _clean(body.text)[:500]
+    with _lock:
+        conn = db()
+        if len(ref) == 6 and conn.execute("SELECT 1 FROM complaints WHERE ref_id=?", (ref,)).fetchone():
+            return {"status": "already_filed", "ref_id": ref}
+        reserved = len(ref) == 6 and conn.execute(
+            "SELECT 1 FROM reserved WHERE ref_id=?", (ref,)).fetchone()
+        if not reserved:
+            # No reservation (the pre-call fetch failed): file under a fresh number.
+            ref = _new_ref(conn)
+        conn.execute("INSERT INTO complaints VALUES (?,?,?,?,?,?,?,?,?)",
+                     (ref, time.time(), cat, _clean(body.ward) or None, _clean(body.since) or None,
+                      _clean(body.scope) or None, text, pin, phone))
+        conn.execute("DELETE FROM reserved WHERE ref_id=?", (ref,))
+        conn.commit()
+    return {"status": "filed", "ref_id": ref, "department": DEPARTMENTS[cat][0],
+            "reserved": bool(reserved)}
